@@ -1,0 +1,51 @@
+---
+import { getCalendarEvents } from '../lib/g-sheet-data-loader.js';
+
+let calendarEvents = [];
+let error = null;
+
+try {
+  calendarEvents = await getCalendarEvents();
+//   console.log("SERVER-SIDE FETCH RESULT:", calendarEvents); 
+
+} catch (e) {
+  console.error("FATAL ERROR IN FRONTMATTER:", e);
+  error = "Could not load event data from the server. Please check the build logs.";
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width" /><title>Club Calendar</title>
+    
+    <!-- Using the CDN link for CSS to eliminate all local build CSS issues. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.11/main.css" />
+
+  </head>
+  <body>
+    <main class="container">
+      <h1>Club Rides and Events</h1>
+      {error && <p style="color: red; font-weight: bold;">{error}</p>}
+      <div id="calendar"></div>
+    </main>
+    
+    <!-- 
+      THE DEFINITIVE FIX:
+      We create an empty div and pass the stringified JSON directly into a 
+      data-events attribute. This is the most robust way to pass data.
+      Astro will correctly evaluate the expression and place the result here.
+    -->
+    <div id="calendar-data-container" data-events={JSON.stringify(calendarEvents)}></div>
+    
+    <script src="../scripts/calendar-init.js"></script>
+  </body>
+</html>
+
+<style>
+  .container {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    font-family: sans-serif;
+  }
+</style>
